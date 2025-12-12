@@ -23,24 +23,26 @@ public class ChatPanel extends JPanel {
 
         add(bottom, BorderLayout.SOUTH);
 
-        // 서버 메시지 수신 처리
-        ClientMain.socket.setMessageListener(msg -> {
-            if (msg.startsWith("CHAT")) {
-                String[] parts = msg.split("\\|");
-                chatArea.append(parts[1] + " : " + parts[2] + "\n");
-            }
-        });
 
         sendBtn.addActionListener(e -> sendMessage());
         inputField.addActionListener(e -> sendMessage());
+        ClientMain.chatPanel = this;
     }
 
     private void sendMessage() {
-        try {
-            String msg = inputField.getText();
-            ClientMain.socket.send("CHAT|" + msg);
-            inputField.setText("");
-        } catch (Exception e) {
-        }
+    try {
+        String msg = inputField.getText();
+
+        // 🔥 내가 친 채팅은 즉시 화면에 출력
+        chatArea.append("나 : " + msg + "\n");
+
+        ClientMain.socket.send("CHAT|" + msg);
+        inputField.setText("");
+    } catch (Exception e) {
+    }
+}
+    public void onChatMessage(String msg) {
+    String[] parts = msg.split("\\|", 3);
+    chatArea.append(parts[1] + " : " + parts[2] + "\n");
     }
 }

@@ -6,6 +6,8 @@ public class GroupChatFrame extends JFrame {
     JTextArea area;
     JTextField input;
     String roomId;
+static GroupChatFrame current;
+
 
     public GroupChatFrame(String roomId) {
         this.roomId = roomId;
@@ -25,19 +27,13 @@ public class GroupChatFrame extends JFrame {
         bottom.add(sendBtn, BorderLayout.EAST);
         add(bottom, BorderLayout.SOUTH);
 
-        ClientMain.socket.setMessageListener(msg -> {
-            if (msg.startsWith("GROUP_CHAT")) {
-                String[] p = msg.split("\\|");
-                if (p[1].equals(roomId)) {
-                    area.append(p[2] + " : " + p[3] + "\n");
-                }
-            }
-        });
+    
 
         sendBtn.addActionListener(e -> send());
         input.addActionListener(e -> send());
 
         setVisible(true);
+        current = this;
     }
 
     private void send() {
@@ -49,4 +45,14 @@ public class GroupChatFrame extends JFrame {
         } catch (Exception e) {
         }
     }
+    public static void onGroupChat(String msg) {
+    if (current == null) return;
+
+    String[] p = msg.split("\\|", 4);
+    // GROUP_CHAT|roomId|sender|message
+
+    if (!p[1].equals(current.roomId)) return;
+
+    current.area.append(p[2] + " : " + p[3] + "\n");
+}
 }

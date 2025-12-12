@@ -20,15 +20,8 @@ public class PhotoPanel extends JPanel {
 
         uploadBtn.addActionListener(e -> upload());
 
-        // 서버에서 사진 이벤트 수신
-        ClientMain.socket.setMessageListener(msg -> {
-            if (msg.startsWith("PHOTO_NEW")) {
-                String file = msg.split("\\|")[1];
-                addPhoto(file);
-            }
-        });
-
         loadPhotos();
+        ClientMain.photoPanel = this;
     }
 
     private void loadPhotos() {
@@ -60,4 +53,10 @@ public class PhotoPanel extends JPanel {
         feed.add(label);
         revalidate();
     }
+    public void onPhotoMessage(String msg) {
+    if (msg.startsWith("PHOTO_NEW")) {
+        String file = msg.split("\\|")[1];
+        addPhoto(file);
+    }
+}
 }

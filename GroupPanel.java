@@ -29,18 +29,13 @@ public class GroupPanel extends JPanel {
         joinBtn.addActionListener(e -> joinRoom());
 
         loadRooms();
+        ClientMain.groupPanel = this;
     }
 
     private void loadRooms() {
         try {
             ClientMain.socket.send("GROUP_LIST");
-            ClientMain.socket.setMessageListener(msg -> {
-                if (msg.startsWith("GROUP_LIST")) {
-                    model.clear();
-                    String[] rooms = msg.split("\\|")[1].split(",");
-                    for (String r : rooms) model.addElement(r);
-                }
-            });
+            
         } catch (Exception e) {
         }
     }
@@ -64,4 +59,15 @@ public class GroupPanel extends JPanel {
         } catch (Exception e) {
         }
     }
+    public void onGroupList(String msg) {
+    model.clear();
+
+    String[] parts = msg.split("\\|", 2);
+    if (parts.length < 2 || parts[1].isEmpty()) return;
+
+    String[] rooms = parts[1].split(",");
+    for (String r : rooms) {
+        model.addElement(r);
+    }
+}
 }
